@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>رحلة نَفَس | مكتبة الكتب</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    .books-page { padding: 140px 20px 80px; background: var(--bg-body); min-height: 100vh; }
+    .books-header { text-align: center; margin-bottom: 50px; }
+    .books-header h1 { font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; }
+    .books-header p { color: var(--gray); }
+    .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+    .book-card { background: var(--bg-card); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); transition: all 0.3s ease; border: 1px solid var(--gray-light); }
+    .book-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); }
+    .book-img { width: 100%; height: 230px; background-size: cover; background-position: center; position: relative; }
+    .book-img-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); padding: 15px; color: white; font-weight: bold; }
+    .book-info { padding: 20px; }
+    .book-info h3 { font-size: 1.2rem; margin-bottom: 5px; color: var(--text-color); }
+    .book-author { color: var(--gray); font-size: 0.85rem; margin-bottom: 12px; display: flex; align-items: center; gap: 5px; }
+    .book-price { font-size: 1.3rem; font-weight: bold; color: var(--primary); margin: 12px 0; }
+    .add-btn { width: 100%; padding: 10px; background: var(--primary); color: white; border: none; border-radius: 40px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .add-btn:hover { background: var(--secondary); color: var(--primary-dark); }
+    .back-home { display: inline-block; margin-bottom: 30px; color: var(--primary); text-decoration: none; font-weight: 600; }
+    .rating { color: var(--secondary); margin: 8px 0; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<!-- نفس عناصر تسجيل الدخول من index.html -->
+<nav class="navbar">...</nav>
+<div class="modal" id="loginModal">...</div>
+<div class="modal" id="registerModal">...</div>
+
+<div class="books-page">
+  <div class="container">
+    <a href="index.html" class="back-home"><i class="fas fa-arrow-right"></i> العودة للرئيسية</a>
+    <div class="books-header">
+      <h1><i class="fas fa-book"></i> مكتبة التطوير الذاتي</h1>
+      <p>اختر كتابك وابدأ رحلة التغيير</p>
+    </div>
+    <div class="books-grid" id="booksContainer"></div>
+  </div>
+</div>
+
+<script>
+  const books = [
+    { id: 'b1', name: 'العادات الذرية', author: 'جيمس كلير', price: 55, rating: 4.5, img: 'https://m.media-amazon.com/images/I/81wgcld4wxL._AC_UF1000,1000_QL80_.jpg' },
+    { id: 'b2', name: 'قوة الآن', author: 'إيكهارت تول', price: 48, rating: 4.8, img: 'https://images-na.ssl-images-amazon.com/images/I/71b1g3O9-DL._AC_UF1000,1000_QL80_.jpg' },
+    { id: 'b3', name: 'فكر تصبح غنياً', author: 'نابليون هيل', price: 62, rating: 4.7, img: 'https://m.media-amazon.com/images/I/71sM5eFpbbL._AC_UF1000,1000_QL80_.jpg' },
+    { id: 'b4', name: 'الذكاء العاطفي', author: 'دانيال جولمان', price: 58, rating: 4.6, img: 'https://images-na.ssl-images-amazon.com/images/I/81U2hCEnRwL._AC_UF1000,1000_QL80_.jpg' },
+    { id: 'b5', name: 'قوة العادة', author: 'تشارلز دويج', price: 52, rating: 4.4, img: 'https://m.media-amazon.com/images/I/71bZi8pwbTL._AC_UF1000,1000_QL80_.jpg' },
+    { id: 'b6', name: 'الرجال من المريخ والنساء من الزهرة', author: 'جون جراي', price: 50, rating: 4.3, img: 'https://m.media-amazon.com/images/I/81gE5OTlKvL._AC_UF1000,1000_QL80_.jpg' }
+  ];
+
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+  function updateCartCount() { const span = document.getElementById('cartCount'); if(span) span.innerText = cart.reduce((s,i)=>s+i.quantity,0); }
+  function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); updateCartCount(); }
+  function addToCart(id,name,price,img) {
+    let ex = cart.find(i=>i.id===id);
+    if(ex) ex.quantity++;
+    else cart.push({id,name,price,quantity:1, img});
+    saveCart();
+    Swal.fire({ icon:'success', title:'تمت الإضافة!', text:`${name} أضيف للسلة`, toast:true, position:'top-end', showConfirmButton:false, timer:1500 });
+  }
+
+  const container = document.getElementById('booksContainer');
+  if(container) {
+    container.innerHTML = books.map(book => `
+      <div class="book-card">
+        <div class="book-img" style="background-image: url('${book.img}');">
+          <div class="book-img-overlay">📖 ${book.name}</div>
+        </div>
+        <div class="book-info">
+          <h3>${book.name}</h3>
+          <div class="book-author"><i class="fas fa-user"></i> ${book.author}</div>
+          <div class="rating">${'⭐'.repeat(Math.floor(book.rating))} ${book.rating}</div>
+          <div class="book-price">${book.price} ر.س</div>
+          <button class="add-btn" data-id="${book.id}" data-name="${book.name}" data-price="${book.price}" data-img="${book.img}">➕ أضف للسلة</button>
+        </div>
+      </div>
+    `).join('');
+    document.querySelectorAll('.add-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        addToCart(btn.dataset.id, btn.dataset.name, parseFloat(btn.dataset.price), btn.dataset.img);
+      });
+    });
+  }
+  updateCartCount();
+</script>
+<script src="script.js"></script>
+</body>
+</html>

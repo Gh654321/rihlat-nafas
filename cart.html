@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>رحلة نَفَس | سلة التسوق</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    .cart-page { padding: 140px 20px 80px; background: var(--bg-body); min-height: 100vh; }
+    .cart-container { max-width: 1000px; margin: 0 auto; background: var(--bg-card); border-radius: 28px; padding: 30px; box-shadow: var(--shadow); }
+    .cart-items-section { margin-bottom: 30px; }
+    .cart-table { width: 100%; border-collapse: collapse; }
+    .cart-table th, .cart-table td { padding: 15px; text-align: center; border-bottom: 1px solid var(--gray-light); }
+    .cart-product-img { width: 60px; height: 60px; object-fit: cover; border-radius: 12px; }
+    .quantity-btn { background: var(--gray-light); border: none; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; margin: 0 4px; }
+    .remove-btn { background: none; border: none; color: #dc3545; font-size: 1.2rem; cursor: pointer; }
+    .cart-total { text-align: left; font-size: 1.3rem; font-weight: bold; color: var(--primary); margin: 20px 0; padding-bottom: 15px; border-bottom: 1px solid var(--gray-light); }
+    .payment-section { margin-top: 20px; }
+    .payment-methods { display: flex; gap: 15px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+    .payment-method { background: var(--gray-light); padding: 10px 20px; border-radius: 40px; cursor: pointer; border: 1px solid var(--gray-light); transition: 0.2s; }
+    .payment-method.selected { background: var(--primary); color: white; border-color: var(--primary); }
+    .confirm-btn { width: 100%; padding: 14px; background: var(--secondary); border: none; border-radius: 40px; font-weight: bold; font-size: 1.1rem; color: var(--primary-dark); cursor: pointer; transition: 0.2s; }
+    .confirm-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(212,175,55,0.3); }
+    .empty-cart { text-align: center; padding: 60px; color: var(--gray); }
+    .back-home { display: inline-block; margin-bottom: 20px; color: var(--primary); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">...</nav>
+<div class="modal" id="loginModal">...</div>
+<div class="modal" id="registerModal">...</div>
+
+<div class="cart-page">
+  <div class="container">
+    <a href="index.html" class="back-home"><i class="fas fa-arrow-right"></i> متابعة التسوق</a>
+    <div class="cart-container" id="cartContainer"></div>
+  </div>
+</div>
+
+<script>
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+  function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); updateCartCount(); renderCart(); }
+  function updateCartCount() { const span = document.getElementById('cartCount'); if(span) span.innerText = cart.reduce((s,i)=>s+i.quantity,0); }
+  function renderCart() {
+    const container = document.getElementById('cartContainer');
+    if (!container) return;
+    if (cart.length === 0) {
+      container.innerHTML = '<div class="empty-cart">🛒 سلة التسوق فارغة <br><a href="index.html" style="color:var(--primary)">تسوق الآن</a></div>';
+      updateCartCount();
+      return;
+    }
+    let total = 0;
+    let rows = '';
+    cart.forEach(item => {
+      total += item.price * item.quantity;
+      rows += `<tr>
+        <td><img src="${item.img || 'https://placehold.co/60'}" class="cart-product-img"></td>
+        <td>${item.name}</td>
+        <td>${item.price} ر.س</td><td>
+          <button class="quantity-btn" data-id="${item.id}" data-delta="-1">-</button>
+          <span style="margin:0 8px;">${item.quantity}</span>
+          <button class="quantity-btn" data-id="${item.id}" data-delta="1">+</button>
+         </td><td>${item.price * item.quantity} ر.س</td>
+        <td><button class="remove-btn" data-id="${item.id}"><i class="fas fa-trash-alt"></i></button></td>
+      </tr>`;
+    });
+    const html = `
+      <div class="cart-items-section">
+        <table class="cart-table">
+          <thead><tr><th>المنتج</th><th>الاسم</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div class="cart-total">الإجمالي: ${total} ر.س</div>
+      <div class="payment-section">
+        <h3>طرق الدفع</h3>
+        <div class="payment-methods">
+          <div class="payment-method selected" data-method="card"><i class="fab fa-cc-visa"></i> بطاقة ائتمان</div>
+          <div class="payment-method" data-method="paypal"><i class="fab fa-paypal"></i> PayPal</div>
+          <div class="payment-method" data-method="apple"><i class="fab fa-apple-pay"></i> Apple Pay</div>
+        </div>
+        <button class="confirm-btn" id="confirmPurchase">تأكيد الشراء</button>
+      </div>
+    `;
+    container.innerHTML = html;
+
+    document.querySelectorAll('.quantity-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const delta = parseInt(btn.dataset.delta);
+        let item = cart.find(i => i.id === id);
+        if(item) {
+          item.quantity += delta;
+          if(item.quantity <= 0) cart = cart.filter(i => i.id !== id);
+          saveCart();
+        }
+      });
+    });
+    document.querySelectorAll('.remove-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cart = cart.filter(i => i.id !== btn.dataset.id);
+        saveCart();
+      });
+    });
+    document.querySelectorAll('.payment-method').forEach(m => {
+      m.addEventListener('click', () => {
+        document.querySelectorAll('.payment-method').forEach(pm => pm.classList.remove('selected'));
+        m.classList.add('selected');
+      });
+    });
+    document.getElementById('confirmPurchase')?.addEventListener('click', () => {
+      if(cart.length === 0) return;
+      Swal.fire({ title: 'تم إتمام الشراء!', text: 'شكراً لتسوقك مع رحلة نَفَس', icon: 'success', confirmButtonColor: '#2D6A4F' });
+      cart = [];
+      saveCart();
+    });
+  }
+  renderCart();
+  updateCartCount();
+</script>
+<script src="script.js"></script>
+</body>
+</html>

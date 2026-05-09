@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>رحلة نَفَس | تطوير الذات والسلام الداخلي</title>
+  <meta name="description" content="منصة رحلة نَفَس - أول منصة عربية متخصصة في تطوير الذات والسلام الداخلي">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<!-- زر الوضع الليلي -->
+<button class="dark-mode-btn" id="darkModeToggle" aria-label="الوضع الليلي">
+  <i class="fas fa-moon"></i>
+</button>
+
+<!-- زر واتساب عائم -->
+<a href="https://wa.me/966500000000?text=مرحباً%20أحتاج%20مساعدة" class="whatsapp-float" target="_blank" aria-label="تواصل واتساب">
+  <i class="fab fa-whatsapp"></i>
+</a>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="nav-logo">
+      <img src="logo.png" class="logo-img" alt="شعار رحلة نَفَس" onerror="this.src='https://placehold.co/50x50?text=Logo'">
+      <span>رحلة نَفَس</span>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="index.html" class="active">الرئيسية</a></li>
+      <li><a href="books.html">الكتب</a></li>
+      <li><a href="courses.html">الكورسات</a></li>
+      <li><a href="#about">عن الموقع</a></li>
+    </ul>
+    <div class="nav-icons">
+      <a href="cart.html" class="cart-icon"><i class="fas fa-shopping-cart"></i><span class="cart-count" id="cartCount">0</span></a>
+      <div class="user-area" id="userArea">
+        <a href="#" class="user-icon" id="userIcon"><i class="fas fa-user"></i></a>
+        <span id="userNameDisplay" style="display:none; margin-right:8px; font-weight:500;"></span>
+      </div>
+      <div class="hamburger"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<!-- مودال تسجيل الدخول -->
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <span class="close-modal">&times;</span>
+    <div class="modal-header"><i class="fas fa-user-circle"></i><h3>مرحباً بعودتك</h3></div>
+    <form id="loginForm">
+      <input type="text" id="loginName" placeholder="اسم المستخدم" required>
+      <input type="password" id="loginPassword" placeholder="كلمة المرور" required>
+      <button type="submit" class="modal-btn">تسجيل الدخول</button>
+    </form>
+    <p class="modal-footer-text">ليس لديك حساب؟ <a href="#" id="showRegister">إنشاء حساب جديد</a></p>
+  </div>
+</div>
+
+<!-- مودال التسجيل -->
+<div class="modal" id="registerModal">
+  <div class="modal-content">
+    <span class="close-modal">&times;</span>
+    <div class="modal-header"><i class="fas fa-user-plus"></i><h3>إنشاء حساب جديد</h3></div>
+    <form id="registerForm">
+      <input type="text" id="regName" placeholder="الاسم الكامل" required>
+      <input type="email" id="regEmail" placeholder="البريد الإلكتروني" required>
+      <input type="password" id="regPassword" placeholder="كلمة المرور" required>
+      <input type="password" id="regConfirm" placeholder="تأكيد كلمة المرور" required>
+      <button type="submit" class="modal-btn">إنشاء حساب</button>
+    </form>
+    <p class="modal-footer-text">لديك حساب بالفعل؟ <a href="#" id="showLogin">تسجيل الدخول</a></p>
+  </div>
+</div>
+
+<header>
+  <div class="header-content">
+    <div class="logo-area">
+      <img src="logo.png" class="header-logo" alt="شعار رحلة نَفَس" onerror="this.src='https://placehold.co/100x100?text=Logo'">
+      <div class="header-title">
+        <h1>رحلة نَفَس</h1>
+        <p>رحلة نحو الذات</p>
+      </div>
+    </div>
+    <p class="header-description">منصتك الأولى للتأمل والتطور الشخصي بسلام داخلي</p>
+    
+    <!-- شريط البحث -->
+    <div class="search-container">
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 ابحث عن كتاب أو كورس...">
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+</header>
+
+<!-- عداد تنازلي -->
+<section class="countdown-section">
+  <div class="container">
+    <div class="countdown-box animate-on-scroll">
+      <h3><i class="fas fa-gift"></i> عرض خاص: خصم 30% على جميع الكتب</h3>
+      <div class="countdown-timer" id="countdownTimer">
+        <div class="time-box"><span id="days">00</span><span>يوم</span></div>
+        <div class="time-box"><span id="hours">00</span><span>ساعة</span></div>
+        <div class="time-box"><span id="minutes">00</span><span>دقيقة</span></div>
+        <div class="time-box"><span id="seconds">00</span><span>ثانية</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="categories">
+  <div class="container">
+    <h2>اكتشف مساحتك</h2>
+    <p class="section-subtitle">اختر ما يناسب رحلتك الداخلية</p>
+    <div class="categories-grid">
+      <div class="category-card animate-on-scroll" onclick="location.href='books.html'">
+        <div class="category-icon"><i class="fas fa-book-open"></i></div>
+        <h3>الكتب</h3>
+        <p>أكثر من 50 كتاباً في تطوير الذات</p>
+        <button class="category-btn" onclick="event.stopPropagation(); location.href='books.html'">استكشف ←</button>
+      </div>
+      <div class="category-card animate-on-scroll" onclick="location.href='courses.html'">
+        <div class="category-icon"><i class="fas fa-chalkboard-user"></i></div>
+        <h3>الكورسات</h3>
+        <p>دورات معتمدة في التنمية</p>
+        <button class="category-btn" onclick="event.stopPropagation(); location.href='courses.html'">سجل الآن ←</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="about">
+  <div class="container">
+    <h2>عن رحلة نَفَس</h2>
+    <div class="about-text">
+      <p>رحلة نَفَس مساحة آمنة لتطوير الذات، نقدم لك محتوى هادف يساعدك على السلام الداخلي والتوازن النفسي.</p>
+      <div class="about-features">
+        <div class="feature"><i class="fas fa-truck"></i><span>شحن سريع</span></div>
+        <div class="feature"><i class="fas fa-lock"></i><span>دفع آمن</span></div>
+        <div class="feature"><i class="fas fa-headset"></i><span>دعم 24/7</span></div>
+        <div class="feature"><i class="fas fa-undo-alt"></i><span>استرجاع خلال 14 يوم</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-logo-area">
+          <img src="logo.png" class="footer-logo-img" alt="شعار رحلة نَفَس" onerror="this.src='https://placehold.co/45x45?text=Logo'">
+          <span>رحلة نَفَس</span>
+        </div>
+        <p>روح الهدوء بين يديك</p>
+        <div class="footer-social">
+          <a href="#" aria-label="تويتر"><i class="fab fa-twitter"></i></a>
+          <a href="#" aria-label="انستقرام"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="يوتيوب"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>روابط سريعة</h4><ul><li><a href="index.html">الرئيسية</a></li><li><a href="books.html">الكتب</a></li><li><a href="courses.html">الكورسات</a></li><li><a href="#about">عن الموقع</a></li></ul></div>
+      <div class="footer-col"><h4>خدمة العملاء</h4><ul><li><a href="#">اتصل بنا</a></li><li><a href="#">الأسئلة الشائعة</a></li><li><a href="#">سياسة الاسترجاع</a></li></ul></div>
+      <div class="footer-col"><h4>النشرة البريدية</h4><p>اشترك ليصلك كل جديد</p><div class="newsletter"><input type="email" placeholder="بريدك الإلكتروني"><button><i class="fas fa-paper-plane"></i></button></div></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 رحلة نَفَس - جميع الحقوق محفوظة</p></div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
